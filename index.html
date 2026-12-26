@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MoneyTrack">
+  <meta name="description" content="A private, offline-first daily expense tracker.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>MoneyTrack</title>
+  <style>
+    :root{color-scheme:light;--bg:#f6f7f4;--card:#fff;--ink:#17231d;--muted:#7b867f;--line:#e8ece7;--green:#1d6849;--green2:#2d805d;--soft:#eaf2ed;--red:#bd554c;--shadow:0 10px 30px rgba(24,45,33,.055)}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    button,input,select{font:inherit} button{cursor:pointer}
+    .app{max-width:540px;margin:auto;min-height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom))}
+    .top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 22px}.brand{font-size:24px;font-weight:760;letter-spacing:-.9px}.brand span{color:var(--green)}.date{font-size:12px;color:var(--muted);margin-top:5px}
+    .iconbtn{border:1px solid var(--line);background:var(--card);width:42px;height:42px;border-radius:15px;color:var(--ink);font-size:18px}
+    .hero{background:linear-gradient(135deg,#174d37,#287454);color:#fff;border-radius:25px;padding:23px 22px 20px;box-shadow:0 14px 30px rgba(25,91,62,.16);position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.10);border-radius:50%;right:-70px;top:-90px;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
+    .eyebrow{font-size:10px;letter-spacing:1.55px;font-weight:700;color:rgba(255,255,255,.72)}.total{font-size:38px;letter-spacing:-1.5px;font-weight:760;margin:11px 0 18px;position:relative;z-index:1}.herofoot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.78);position:relative;z-index:1}
+    .budget{margin-top:15px;background:rgba(255,255,255,.17);height:6px;border-radius:9px;overflow:hidden}.budget>i{display:block;height:100%;width:0;background:#d7efdf;border-radius:9px;transition:width .25s}
+    .budgetmeta{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.76);margin-top:8px}
+    .sectionhead{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 12px}.sectionhead h2{font-size:17px;letter-spacing:-.35px;margin:0}.subtle{font-size:12px;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}.stat{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:15px;box-shadow:var(--shadow)}.statlabel{font-size:11px;color:var(--muted)}.statvalue{font-size:19px;font-weight:730;letter-spacing:-.5px;margin-top:8px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 15px;box-shadow:var(--shadow)}
+    .tx{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.tx:last-child{border-bottom:0}.txicon{width:42px;height:42px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:18px;flex-shrink:0}.txmain{min-width:0;flex:1}.txname{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txmeta{font-size:11px;color:var(--muted);margin-top:4px}.txamount{font-size:13px;font-weight:700;white-space:nowrap}
+    .empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:6px}
+    .fab{position:fixed;right:max(20px,calc((100vw - 540px)/2 + 20px));bottom:calc(22px + env(safe-area-inset-bottom));height:56px;padding:0 22px;border:0;border-radius:19px;background:var(--green);color:white;font-weight:700;box-shadow:0 10px 24px rgba(29,104,73,.28);display:flex;align-items:center;gap:9px}
+    .fab span{font-size:23px;font-weight:400;line-height:1}
+    .modalback{position:fixed;inset:0;background:rgba(12,25,18,.38);display:none;align-items:flex-end;justify-content:center;z-index:5;padding-top:30px}.modalback.show{display:flex}.modal{width:min(100%,540px);background:var(--bg);border-radius:25px 25px 0 0;padding:20px 19px calc(22px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modalhead h2{font-size:19px;margin:0}.close{border:0;background:var(--line);border-radius:50%;width:34px;height:34px;font-size:18px}
+    label{display:block;font-size:11px;color:var(--muted);font-weight:650;margin:14px 0 7px}.field{width:100%;border:1px solid var(--line);border-radius:13px;padding:14px;background:var(--card);color:var(--ink);outline:none}.field:focus{border-color:#8eb59d;box-shadow:0 0 0 3px rgba(45,128,93,.10)}.amountfield{font-size:27px;font-weight:750;letter-spacing:-.7px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{width:100%;border:0;background:var(--green);color:white;border-radius:14px;padding:15px;font-weight:700;margin-top:20px}.secondary{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 13px;font-size:12px;font-weight:650}
+    .actions{display:flex;gap:8px}.danger{color:var(--red)}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#17231d;color:white;padding:11px 16px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.show{opacity:1}
+    .settings{display:none;margin-top:18px}.settings.show{display:block}.settingrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.settingrow:last-child{border:0}.settingrow input{width:115px;text-align:right;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+    .smallnote{font-size:10px;color:var(--muted);line-height:1.5;margin:13px 2px}.hidden{display:none!important}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101713;--card:#19221c;--ink:#edf4ef;--muted:#9aa79f;--line:#29352d;--soft:#24382c;--shadow:0 10px 30px rgba(0,0,0,.12)}.hero{background:linear-gradient(135deg,#153f2e,#226044)}.field{background:#19221c}.settingrow input{background:#101713}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div><div class="brand">Money<span>Track</span></div><div class="date" id="todayLabel"></div></div>
+    <button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">TODAY'S SPENDING</div>
+    <div class="total" id="todayTotal">₹0</div>
+    <div class="herofoot"><span id="txCount">0 transactions</span><span id="budgetStatus">Set a daily budget</span></div>
+    <div class="budget"><i id="budgetBar"></i></div>
+    <div class="budgetmeta"><span id="budgetUsed">₹0 spent</span><span id="budgetLeft">No budget set</span></div>
+  </section>
+
+  <div class="sectionhead"><h2>Overview</h2><span class="subtle">This month</span></div>
+  <section class="stats">
+    <div class="stat"><div class="statlabel">Monthly spending</div><div class="statvalue" id="monthTotal">₹0</div></div>
+    <div class="stat"><div class="statlabel">Daily average</div><div class="statvalue" id="dailyAverage">₹0</div></div>
+  </section>
+
+  <div class="sectionhead"><h2>Today's transactions</h2><span class="subtle" id="todayCountLabel">0 items</span></div>
+  <section class="panel" id="transactions"></section>
+
+  <div class="settings" id="settingsPanel">
+    <div class="sectionhead"><h2>Preferences</h2></div>
+    <div class="panel">
+      <div class="settingrow"><span>Daily budget (₹)</span><input id="budgetInput" type="number" min="0" step="1" placeholder="e.g. 700"></div>
+      <div class="settingrow"><span>Data storage</span><b>On this device</b></div>
+      <div class="settingrow"><span>Export backup</span><button class="secondary" id="exportBtn">Export JSON</button></div>
+      <div class="settingrow"><span>Import backup</span><button class="secondary" id="importBtn">Choose file</button><input class="hidden" type="file" id="importFile" accept="application/json"></div>
+      <div class="settingrow"><span>Delete all data</span><button class="secondary danger" id="clearBtn">Delete</button></div>
+    </div>
+    <p class="smallnote">Your transactions and budget are stored locally in this browser on this iPhone. Clearing Safari website data, deleting the app's website data, or changing browsers may remove them. Export a backup regularly.</p>
+  </div>
+</main>
+
+<button class="fab" id="addBtn"><span>＋</span> Add expense</button>
+<div class="modalback" id="modalBack">
+  <form class="modal" id="expenseForm">
+    <div class="modalhead"><h2 id="formTitle">New expense</h2><button type="button" class="close" id="closeModal">×</button></div>
+    <input type="hidden" id="expenseId">
+    <label for="amount">AMOUNT</label>
+    <input class="field amountfield" id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="₹ 0.00" required>
+    <div class="twocol">
+      <div><label for="category">CATEGORY</label><select class="field" id="category">
+        <option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Entertainment</option><option>Health</option><option>Education</option><option>Other</option>
+      </select></div>
+      <div><label for="spentAt">DATE</label><input class="field" id="spentAt" type="date" required></div>
+    </div>
+    <label for="note">NOTE (OPTIONAL)</label>
+    <input class="field" id="note" maxlength="70" placeholder="e.g. Lunch, bus fare">
+    <button class="primary" type="submit" id="saveBtn">Save expense</button>
+    <button class="secondary danger hidden" type="button" id="deleteBtn" style="width:100%;margin-top:9px">Delete expense</button>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const DB_NAME = 'MoneyTrackDB', STORE = 'expenses', SETTINGS_KEY = 'moneytrack-settings-v1';
+  let db, expenses = [], settings = {dailyBudget: 0}, editingId = null;
+  const $ = id => document.getElementById(id);
+  const money = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n || 0);
+  const localDate = d => { const x=new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+  const today = () => localDate(new Date());
+  const categoryIcon = c => ({Food:'🥗',Transport:'🚌',Shopping:'🛍️',Bills:'🧾',Entertainment:'🎬',Health:'♥️',Education:'📚',Other:'•'})[c] || '•';
+  function openDB(){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('date','date',{unique:false});}};
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+    });
+  }
+  function store(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE);}
+  function getAll(){return new Promise((resolve,reject)=>{const r=store().getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+  function put(item){return new Promise((resolve,reject)=>{const r=store('readwrite').put(item);r.onsuccess=resolve;r.onerror=()=>reject(r.error);});}
+  function remove(id){return new Promise((resolve,reject)=>{const r=store('readwrite').delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error);});}
+  async function refresh(){expenses=await getAll();render();}
+  function render(){
+    const t=today(), now=new Date(), month= t.slice(0,7);
+    const todays=expenses.filter(e=>e.date===t).sort((a,b)=>b.createdAt-a.createdAt);
+    const monthly=expenses.filter(e=>e.date.startsWith(month));
+    const total=todays.reduce((s,e)=>s+e.amount,0), monthSum=monthly.reduce((s,e)=>s+e.amount,0);
+    const days=Math.max(1,now.getDate());
+    $('todayLabel').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+    $('todayTotal').textContent=money(total);$('txCount').textContent=`${todays.length} transaction${todays.length===1?'':'s'}`;
+    $('todayCountLabel').textContent=`${todays.length} item${todays.length===1?'':'s'}`;
+    $('monthTotal').textContent=money(monthSum);$('dailyAverage').textContent=money(monthSum/days);
+    const b=Number(settings.dailyBudget)||0, pct=b>0?Math.min(100,total/b*100):0;
+    $('budgetBar').style.width=pct+'%';$('budgetUsed').textContent=money(total)+' spent';
+    $('budgetLeft').textContent=b>0?money(Math.max(0,b-total))+' left':'No budget set';
+    $('budgetStatus').textContent=b>0?(total>b?'Budget exceeded':Math.round(pct)+'% of budget'):'Set a daily budget';
+    $('transactions').innerHTML='';
+    if(!todays.length){$('transactions').innerHTML='<div class="empty"><b>No expenses yet</b>Your spending today will appear here.</div>';}
+    else todays.forEach(e=>{
+      const row=document.createElement('div');row.className='tx';row.innerHTML=`<div class="txicon">${categoryIcon(e.category)}</div><div class="txmain"><div class="txname"></div><div class="txmeta"></div></div><div class="txamount"></div>`;
+      row.querySelector('.txname').textContent=e.note||e.category;
+      row.querySelector('.txmeta').textContent=`${e.category} · ${e.date===t?'Today':e.date}`;
+      row.querySelector('.txamount').textContent=money(e.amount);
+      row.addEventListener('click',()=>openForm(e));$('transactions').appendChild(row);
+    });
+    $('budgetInput').value=b||'';
+  }
+  function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100);}
+  function openForm(e=null){
+    editingId=e?.id||null;$('formTitle').textContent=e?'Edit expense':'New expense';$('saveBtn').textContent=e?'Update expense':'Save expense';
+    $('deleteBtn').classList.toggle('hidden',!e);$('expenseId').value=e?.id||'';
+    $('amount').value=e?.amount??'';$('category').value=e?.category||'Food';$('spentAt').value=e?.date||today();$('note').value=e?.note||'';
+    $('modalBack').classList.add('show');setTimeout(()=>$('amount').focus(),250);
+  }
+  function closeForm(){$('modalBack').classList.remove('show');editingId=null;}
+  $('addBtn').onclick=()=>openForm();$('closeModal').onclick=closeForm;
+  $('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeForm();});
+  $('expenseForm').onsubmit=async e=>{
+    e.preventDefault();const amount=Number($('amount').value);
+    if(!Number.isFinite(amount)||amount<=0){toast('Enter a valid amount');return;}
+    const old=expenses.find(x=>x.id===editingId);
+    const item={id:editingId||crypto.randomUUID(),amount,category:$('category').value,date:$('spentAt').value,note:$('note').value.trim(),createdAt:old?.createdAt||Date.now()};
+    await put(item);await refresh();closeForm();toast(editingId?'Expense updated':'Expense saved');
+  };
+  $('deleteBtn').onclick=async()=>{if(!editingId)return;if(confirm('Delete this expense?')){await remove(editingId);await refresh();closeForm();toast('Expense deleted');}};
+  $('settingsBtn').onclick=()=>{$('settingsPanel').classList.toggle('show');};
+  $('budgetInput').onchange=()=>{settings.dailyBudget=Math.max(0,Number($('budgetInput').value)||0);localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));render();toast('Budget updated');};
+  $('exportBtn').onclick=()=>{
+    const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),settings,expenses},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moneytrack-backup.json';a.click();URL.revokeObjectURL(a.href);
+  };
+  $('importBtn').onclick=()=>$('importFile').click();
+  $('importFile').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const data=JSON.parse(await f.text());if(!Array.isArray(data.expenses))throw Error();
+      if(!confirm('Import backup? Existing expenses with matching IDs will be replaced.'))return;
+      for(const x of data.expenses){if(x.id&&Number.isFinite(x.amount)&&x.date)await put(x);}
+      if(data.settings){settings={...settings,...data.settings};localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}
+      await refresh();toast('Backup imported');
+    }catch{toast('Could not read that backup');}finally{e.target.value='';}
+  };
+  $('clearBtn').onclick=async()=>{
+    if(!confirm('Permanently delete all MoneyTrack expenses and budget from this browser? Export a backup first if needed.'))return;
+    await new Promise((resolve,reject)=>{const r=store('readwrite').clear();r.onsuccess=resolve;r.onerror=()=>reject(r.error);});
+    settings={dailyBudget:0};localStorage.removeItem(SETTINGS_KEY);await refresh();toast('All data deleted');
+  };
+  async function init(){
+    try{db=await openDB();settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')};await refresh();}
+    catch(err){console.error(err);toast('Storage unavailable. Open this app in Safari over HTTPS.');}
+    if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error);}
+  }
+  init();
+})();
+</script>
+</body>
+</html>
